@@ -1,0 +1,31 @@
+name: Auto Unzip
+
+on:
+  push:
+    paths:
+      - 'telegram-vercel-v2.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Загрузка репозитория
+        uses: actions/checkout@v4
+
+      - name: Распаковка ZIP
+        run: |
+          unzip -o telegram-vercel-v2.zip
+          rm telegram-vercel-v2.zip
+
+      - name: Сохранение файлов
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Автоматическая распаковка проекта"
+          git push
